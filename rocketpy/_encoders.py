@@ -1,6 +1,7 @@
 """Defines a custom JSON encoder for RocketPy objects."""
 
 import json
+import warnings
 from datetime import datetime
 from importlib import import_module
 
@@ -133,7 +134,13 @@ class RocketPyDecoder(json.JSONDecoder):
                     if hash_ is not None:
                         setattr(new_obj, "__rpy_hash", hash_)
                     return new_obj
-            except (ImportError, AttributeError):
+            except (ImportError, AttributeError) as e:
+                warnings.warn(
+                    f"Could not reconstruct object of class "
+                    f"'{signature.get('name', '?')}' from module "
+                    f"'{signature.get('module', '?')}': {e}. "
+                    "Returning raw dictionary instead."
+                )
                 return obj
         else:
             return obj
@@ -219,7 +226,7 @@ def get_class_signature(obj):
     try:
         signature.update({"hash": hash(obj)})
     except TypeError:
-        pass
+        pass  # Object is unhashable; signature will lack a hash key
 
     return signature
 

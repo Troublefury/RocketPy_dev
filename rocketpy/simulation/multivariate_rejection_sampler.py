@@ -120,7 +120,7 @@ class MultivariateRejectionSampler:
                 if not self.input_variables_names:
                     self.input_variables_names = set(flatted_line_json.keys())
                 self.original_sample_size += 1
-        except Exception as e:
+        except (json.JSONDecodeError, KeyError, IndexError) as e:
             raise ValueError(
                 "An error occurred while reading "
                 f"the monte carlo input file {input_filename}!"
@@ -153,7 +153,7 @@ class MultivariateRejectionSampler:
                 line_json = json.loads(line)
                 self.all_sample_list[sample_size_output].outputs_json = line_json
                 sample_size_output += 1
-        except Exception as e:
+        except (json.JSONDecodeError, KeyError, IndexError) as e:
             raise ValueError(
                 "An error occurred while reading "
                 f"the monte carlo output file {output_filename}!"
@@ -221,7 +221,7 @@ class MultivariateRejectionSampler:
                     mrs_output_file.write(
                         json.dumps(sample.outputs_json, cls=RocketPyEncoder) + "\n"
                     )
-        except Exception as e:
+        except (TypeError, IOError) as e:
             raise ValueError(
                 "An error occurred while writing the selected sample to the "
                 "output files"
@@ -282,7 +282,7 @@ class MultivariateRejectionSampler:
                 old_pdf = distribution_dict[variable][0]
                 new_pdf = distribution_dict[variable][1]
                 probability_ratio *= new_pdf(value) / old_pdf(value)
-        except Exception as e:
+        except (KeyError, TypeError, ZeroDivisionError) as e:
             raise ValueError(
                 "An error occurred while evaluating the probability ratio"
             ) from e

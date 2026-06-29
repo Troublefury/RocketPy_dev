@@ -1488,7 +1488,7 @@ class Flight:
                     - self.rocket.rail_buttons[0].component.angular_position_rad
                 )
             except IndexError:
-                pass
+                pass  # No rail buttons on this rocket; phi_init stays at 0
 
             # 3-1-3 Euler Angles to Euler Parameters
             e0_init, e1_init, e2_init, e3_init = euler313_to_quaternions(

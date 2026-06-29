@@ -904,6 +904,10 @@ class MonteCarlo:
                 pi_high = np.quantile(values, 0.975)
                 median = np.median(values)
             except TypeError:
+                warnings.warn(
+                    f"Could not compute statistics for '{result}': "
+                    "values are not numeric. Setting statistics to None."
+                )
                 mean = None
                 stdev = None
                 pi_low = None

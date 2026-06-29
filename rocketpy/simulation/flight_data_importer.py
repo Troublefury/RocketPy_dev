@@ -2,6 +2,7 @@
 and build a rocketpy.Flight object from it.
 """
 
+import warnings
 from os import listdir
 from os.path import isfile, join
 
@@ -276,7 +277,10 @@ class FlightDataImporter:
             try:
                 col_idx = self._original_columns[filepath].index(col)
             except ValueError:
-                # Unable to find the column in the header of the file
+                warnings.warn(
+                    f"Column '{col}' not found in the header of '{filepath}'. "
+                    "Skipping this column."
+                )
                 continue
 
             # Extract values for the current column

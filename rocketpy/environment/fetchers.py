@@ -5,6 +5,7 @@ functions may be changed without notice in future feature releases.
 
 import re
 import time
+import warnings
 from datetime import datetime, timedelta, timezone
 
 import netCDF4
@@ -122,8 +123,11 @@ def fetch_gfs_file_return_dataset(max_attempts=10, base_delay=2):
     while attempt_count < max_attempts:
         try:
             return netCDF4.Dataset(file_url)
-        except OSError:
+        except OSError as e:
             attempt_count += 1
+            warnings.warn(
+                f"GFS fetch attempt {attempt_count}/{max_attempts} failed: {e}"
+            )
             time.sleep(min(base_delay**attempt_count, MAX_RETRY_DELAY_SECONDS))
 
     raise RuntimeError("Unable to load latest weather data for GFS through " + file_url)
@@ -155,8 +159,11 @@ def fetch_nam_file_return_dataset(max_attempts=10, base_delay=2):
     while attempt_count < max_attempts:
         try:
             return netCDF4.Dataset(file_url)
-        except OSError:
+        except OSError as e:
             attempt_count += 1
+            warnings.warn(
+                f"NAM fetch attempt {attempt_count}/{max_attempts} failed: {e}"
+            )
             time.sleep(min(base_delay**attempt_count, MAX_RETRY_DELAY_SECONDS))
 
     raise RuntimeError("Unable to load latest weather data for NAM through " + file_url)
@@ -188,8 +195,11 @@ def fetch_rap_file_return_dataset(max_attempts=10, base_delay=2):
     while attempt_count < max_attempts:
         try:
             return netCDF4.Dataset(file_url)
-        except OSError:
+        except OSError as e:
             attempt_count += 1
+            warnings.warn(
+                f"RAP fetch attempt {attempt_count}/{max_attempts} failed: {e}"
+            )
             time.sleep(min(base_delay**attempt_count, MAX_RETRY_DELAY_SECONDS))
 
     raise RuntimeError("Unable to load latest weather data for RAP through " + file_url)
@@ -241,8 +251,11 @@ def fetch_hiresw_file_return_dataset(max_attempts=10, base_delay=2):
             # Attempts to create a dataset from the file using OpenDAP protocol.
             dataset = netCDF4.Dataset(file)
             return dataset
-        except OSError:
+        except OSError as e:
             attempt_count += 1
+            warnings.warn(
+                f"HiResW fetch attempt {attempt_count}/{max_attempts} failed: {e}"
+            )
             time.sleep(min(base_delay**attempt_count, MAX_RETRY_DELAY_SECONDS))
 
     if dataset is None:
@@ -320,8 +333,11 @@ def fetch_gefs_ensemble():
             dataset = netCDF4.Dataset(file)
             success = True
             return dataset
-        except OSError:
+        except OSError as e:
             attempt_count += 1
+            warnings.warn(
+                f"GEFS fetch attempt {attempt_count}/10 failed: {e}"
+            )
             time.sleep(min(2**attempt_count, MAX_RETRY_DELAY_SECONDS))
     if not success:
         raise RuntimeError(
@@ -362,8 +378,11 @@ def fetch_cmc_ensemble():
             dataset = netCDF4.Dataset(file)
             success = True
             return dataset
-        except OSError:
+        except OSError as e:
             attempt_count += 1
+            warnings.warn(
+                f"CMC fetch attempt {attempt_count}/10 failed: {e}"
+            )
             time.sleep(min(2**attempt_count, MAX_RETRY_DELAY_SECONDS))
     if not success:
         raise RuntimeError("Unable to load latest weather data for CMC through " + file)
