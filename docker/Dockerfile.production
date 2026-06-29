@@ -1,0 +1,57 @@
+# Production Dockerfile for RocketPy GNC Mission Control
+# Multi-stage build for minimal image size
+
+# --- Build stage ---
+FROM python:3.12-slim as builder
+
+WORKDIR /build
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements first for layer caching
+COPY requirements.txt requirements-api.txt ./
+RUN pip install --no-cache-dir --prefix=/install \
+    -r requirements.txt \
+    -r requirements-api.txt
+
+# Copy source and install package
+COPY . .
+RUN pip install --no-cache-dir --prefix=/install .
+
+# --- Production stage ---
+FROM python:3.12-slim as production
+
+WORKDIR /app
+
+# Security: run as non-root user
+RUN groupadd -r rocketpy && useradd -r -g rocketpy rocketpy
+
+# Copy installed packages from builder
+COPY --from=builder /install /usr/local
+
+# Copy application code
+COPY . .
+
+# Set ownership
+RUN chown -R rocketpy:rocketpy /app
+
+USER rocketpy
+
+# Environment
+ENV APP_ENV=production \
+    PORT=8000 \
+    WORKERS=4 \
+    LOG_LEVEL=info \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/live')"
+
+# Run with uvicorn
+CMD ["python", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
