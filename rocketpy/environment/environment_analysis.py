@@ -236,13 +236,13 @@ class EnvironmentAnalysis:  # pylint: disable=too-many-public-methods
                 check_requirement_version(module_name, version)
             except (ValueError, ImportError) as e:
                 has_error = True
-                print(
-                    f"The following error occurred while importing {module_name}: {e}"
+                warnings.warn(
+                    f"Error while importing {module_name}: {e}"
                 )
         if has_error:
-            print(
-                "Given the above errors, some methods may not work. Please run "
-                + "'pip install rocketpy[env_analysis]' to install extra requirements."
+            warnings.warn(
+                "Some optional dependencies are missing. Some methods may not "
+                "work. Run 'pip install rocketpy[env_analysis]' to install them."
             )
 
     def __init_surface_dictionary(self):
@@ -445,7 +445,7 @@ class EnvironmentAnalysis:  # pylint: disable=too-many-public-methods
                     tf.timezone_at(lng=self.longitude, lat=self.latitude)
                 )
             except ImportError:
-                warnings.warning(  # pragma: no cover
+                warnings.warn(  # pragma: no cover
                     "'timezonefinder' not installed, defaulting to UTC."
                     + " Install timezonefinder to get local time zone."
                     + " To do so, run 'pip install timezonefinder'"

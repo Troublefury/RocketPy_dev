@@ -47,8 +47,11 @@ class _FluidPlots:
             upper = (zero_Celsius + 30, atm * 50)
         try:
             self.fluid.density_function.plot(lower, upper)
-        except ValueError:
-            warnings.warn("Invalid value while attempting density plot.")
+        except ValueError as e:
+            warnings.warn(
+                f"Could not generate density plot for the given range "
+                f"({lower} to {upper}): {e}"
+            )
 
     def all(self):
         """Prints out all graphs available about the Fluid. It simply calls

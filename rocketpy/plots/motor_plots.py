@@ -1,3 +1,5 @@
+import warnings
+
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation
@@ -463,7 +465,7 @@ class _MotorPlots:
                 label="Grains Center of Mass",
             )
         except AttributeError:
-            pass
+            pass  # Motor type (e.g. liquid) has no grains_center_of_mass_position
         ax.plot(
             [self.motor.center_of_dry_mass_position],
             [0],

@@ -1291,6 +1291,7 @@ class Environment:
                 try:
                     fetch_function = self.__atm_type_file_to_function_map[type][file]
                 except KeyError:
+                    # No known fetcher for this file; treat it as a direct path/URL
                     fetch_function = None
 
                 # Fetches the dataset using OpenDAP protocol or uses the file path
@@ -1809,7 +1810,7 @@ class Environment:
             temperatures = data.variables[dictionary["temperature"]][
                 time_index, :, (lat_index - 1, lat_index), (lon_index - 1, lon_index)
             ]
-        except Exception as e:
+        except KeyError as e:
             raise ValueError(
                 "Unable to read temperature from file. Check file and dictionary."
             ) from e

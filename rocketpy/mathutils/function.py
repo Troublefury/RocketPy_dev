@@ -181,6 +181,7 @@ class Function:  # pylint: disable=too-many-public-methods
         try:
             data = np.loadtxt(csv_source, delimiter=",", skiprows=1, dtype=np.float64)
         except (OSError, ValueError):
+            # File unreadable or non-numeric data; not a valid regular grid CSV
             return None
 
         data = np.atleast_2d(data)

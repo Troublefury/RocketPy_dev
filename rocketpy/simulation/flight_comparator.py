@@ -761,12 +761,11 @@ class FlightComparator:
                 "(e.g., speed from vz only)"
             )
         except (KeyError, AttributeError, ValueError) as exc:
-            print(
+            warnings.warn(
                 "Could not generate key events table. "
                 "Ensure external data sources contain compatible variables "
                 "such as 'altitude' or 'z' for altitude and 'speed' or 'vz' "
-                "for velocity. Details: "
-                f"{exc}"
+                f"for velocity. Details: {exc}"
             )
 
         print("\n" + "=" * 60)

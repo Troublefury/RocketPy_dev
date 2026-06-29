@@ -578,7 +578,7 @@ class _RocketPlots:
                 upper, -self.rocket.radius, marker="s", color=vis_args["buttons"], s=15
             )
         except IndexError:
-            pass
+            pass  # No rail buttons on this rocket; nothing to draw
 
     def _draw_center_of_mass_and_pressure(self, ax):
         """Draws the center of mass and center of pressure of the rocket."""
