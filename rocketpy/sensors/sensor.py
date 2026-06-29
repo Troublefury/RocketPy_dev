@@ -205,9 +205,26 @@ class Sensor(ABC):
     def apply_temperature_drift(self, value):
         """Apply temperature drift to the sensor measurement"""
 
-    @abstractmethod
     def export_measured_data(self, filename, file_format="csv"):
-        """Export the measured values to a file"""
+        """Export the measured values to a file
+
+        Parameters
+        ----------
+        filename : str
+            Name of the file to export the values to
+        file_format : str
+            Format of the file to export the values to. Options are "csv" and
+            "json". Default is "csv".
+
+        Returns
+        -------
+        None
+        """
+        self._generic_export_measured_data(
+            filename=filename,
+            file_format=file_format,
+            data_labels=self.data_labels,
+        )
 
     def _generic_export_measured_data(self, filename, file_format, data_labels):
         """Export the measured values to a file given the data labels of each

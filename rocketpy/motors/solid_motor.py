@@ -413,9 +413,7 @@ class SolidMotor(Motor):
         This corresponds to the actual exhaust velocity only when the nozzle
         exit pressure equals the atmospheric pressure.
         """
-        return Function(
-            self.total_impulse / self.propellant_initial_mass
-        ).set_discrete_based_on_model(self.thrust)
+        return self._constant_exhaust_velocity()
 
     @property
     def propellant_initial_mass(self):

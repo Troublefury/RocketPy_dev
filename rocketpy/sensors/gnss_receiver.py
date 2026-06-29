@@ -33,6 +33,7 @@ class GnssReceiver(ScalarSensor):
     """
 
     units = "°, m"
+    data_labels = ("t", "latitude", "longitude", "altitude")
 
     def __init__(
         self,
@@ -103,27 +104,6 @@ class GnssReceiver(ScalarSensor):
 
         self.measurement = (latitude, longitude, altitude)
         self._save_data((time, *self.measurement))
-
-    def export_measured_data(self, filename, file_format="csv"):
-        """Export the measured values to a file
-
-        Parameters
-        ----------
-        filename : str
-            Name of the file to export the values to
-        file_format : str
-            Format of the file to export the values to. Options are "csv" and
-            "json". Default is "csv".
-
-        Returns
-        -------
-        None
-        """
-        self._generic_export_measured_data(
-            filename=filename,
-            file_format=file_format,
-            data_labels=("t", "latitude", "longitude", "altitude"),
-        )
 
     def to_dict(self, **kwargs):
         return {

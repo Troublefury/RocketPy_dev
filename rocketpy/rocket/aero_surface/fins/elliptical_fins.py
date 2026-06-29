@@ -215,8 +215,9 @@ class EllipticalFins(Fins):
         )
 
         # Fin–body interference correction parameters
-        tau = (self.span + self.rocket_radius) / self.rocket_radius
-        lift_interference_factor = 1 + 1 / tau
+        tau, lift_interference_factor = self._compute_tau_and_lift_interference(
+            self.span, self.rocket_radius
+        )
         if self.span > self.rocket_radius:
             roll_damping_interference_factor = 1 + (
                 (self.rocket_radius**2)
@@ -275,18 +276,8 @@ class EllipticalFins(Fins):
         else:
             roll_damping_interference_factor = (28 - 3 * np.pi) / (4 + 3 * np.pi)
 
-        roll_forcing_interference_factor = (1 / np.pi**2) * (
-            (np.pi**2 / 4) * ((tau + 1) ** 2 / tau**2)
-            + ((np.pi * (tau**2 + 1) ** 2) / (tau**2 * (tau - 1) ** 2))
-            * np.arcsin((tau**2 - 1) / (tau**2 + 1))
-            - (2 * np.pi * (tau + 1)) / (tau * (tau - 1))
-            + ((tau**2 + 1) ** 2)
-            / (tau**2 * (tau - 1) ** 2)
-            * (np.arcsin((tau**2 - 1) / (tau**2 + 1))) ** 2
-            - (4 * (tau + 1))
-            / (tau * (tau - 1))
-            * np.arcsin((tau**2 - 1) / (tau**2 + 1))
-            + (8 / (tau - 1) ** 2) * np.log((tau**2 + 1) / (2 * tau))
+        roll_forcing_interference_factor = (
+            self._compute_roll_forcing_interference_factor(tau)
         )
 
         # Store values
@@ -308,14 +299,6 @@ class EllipticalFins(Fins):
         x_array = self.root_chord / 2 + self.root_chord / 2 * np.cos(np.radians(angles))
         y_array = self.span * np.sin(np.radians(angles))
         self.shape_vec = [x_array, y_array]
-
-    def info(self):
-        self.prints.geometry()
-        self.prints.lift()
-
-    def all_info(self):
-        self.prints.all()
-        self.plots.all()
 
     def to_dict(self, **kwargs):
         data = super().to_dict(**kwargs)

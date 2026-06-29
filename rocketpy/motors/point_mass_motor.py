@@ -64,8 +64,7 @@ class PointMassMotor(Motor):
     @funcify_method("Time (s)", "Exhaust velocity (m/s)")
     def exhaust_velocity(self):
         """Assume constant exhaust velocity: total impulse / propellant mass"""
-        v_e = self.total_impulse / self.propellant_initial_mass
-        return Function(v_e).set_discrete_based_on_model(self.thrust)
+        return self._constant_exhaust_velocity()
 
     @cached_property
     def total_mass_flow_rate(self) -> Function:

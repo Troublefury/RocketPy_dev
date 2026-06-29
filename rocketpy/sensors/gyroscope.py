@@ -60,6 +60,7 @@ class Gyroscope(InertialSensor):
     """
 
     units = "rad/s"
+    data_labels = ("t", "wx", "wy", "wz")
 
     def __init__(
         self,
@@ -275,27 +276,6 @@ class Gyroscope(InertialSensor):
         A = self._total_rotation_sensor_to_body @ A
 
         return self.acceleration_sensitivity & A
-
-    def export_measured_data(self, filename, file_format="csv"):
-        """Export the measured values to a file
-
-        Parameters
-        ----------
-        filename : str
-            Name of the file to export the values to
-        file_format : str
-            file_Format of the file to export the values to. Options are "csv" and
-            "json". Default is "csv".
-
-        Returns
-        -------
-        None
-        """
-        self._generic_export_measured_data(
-            filename=filename,
-            file_format=file_format,
-            data_labels=("t", "wx", "wy", "wz"),
-        )
 
     def to_dict(self, **kwargs):
         data = super().to_dict(**kwargs)

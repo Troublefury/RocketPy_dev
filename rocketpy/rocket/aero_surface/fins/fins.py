@@ -470,6 +470,62 @@ class Fins(AeroSurface):
 
         return data
 
+    @staticmethod
+    def _compute_roll_forcing_interference_factor(tau):
+        """Compute the roll forcing interference factor from the tau ratio.
+
+        Parameters
+        ----------
+        tau : float
+            Ratio of (span + rocket_radius) / rocket_radius.
+
+        Returns
+        -------
+        float
+            Roll forcing interference factor.
+        """
+        return (1 / np.pi**2) * (
+            (np.pi**2 / 4) * ((tau + 1) ** 2 / tau**2)
+            + ((np.pi * (tau**2 + 1) ** 2) / (tau**2 * (tau - 1) ** 2))
+            * np.arcsin((tau**2 - 1) / (tau**2 + 1))
+            - (2 * np.pi * (tau + 1)) / (tau * (tau - 1))
+            + ((tau**2 + 1) ** 2)
+            / (tau**2 * (tau - 1) ** 2)
+            * (np.arcsin((tau**2 - 1) / (tau**2 + 1))) ** 2
+            - (4 * (tau + 1))
+            / (tau * (tau - 1))
+            * np.arcsin((tau**2 - 1) / (tau**2 + 1))
+            + (8 / (tau - 1) ** 2) * np.log((tau**2 + 1) / (2 * tau))
+        )
+
+    @staticmethod
+    def _compute_tau_and_lift_interference(span, rocket_radius):
+        """Compute the fin-body interference parameters.
+
+        Parameters
+        ----------
+        span : float
+            Fin span in meters.
+        rocket_radius : float
+            Rocket radius in meters.
+
+        Returns
+        -------
+        tuple
+            Tuple of (tau, lift_interference_factor).
+        """
+        tau = (span + rocket_radius) / rocket_radius
+        lift_interference_factor = 1 + 1 / tau
+        return tau, lift_interference_factor
+
+    def info(self):
+        self.prints.geometry()
+        self.prints.lift()
+
+    def all_info(self):
+        self.prints.all()
+        self.plots.all()
+
     def draw(self, *, filename=None):
         """Draw the fin shape along with some important information, including
         the center line, the quarter line and the center of pressure position.
