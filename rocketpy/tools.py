@@ -1412,6 +1412,10 @@ def to_hex_encode(obj, encoder=base64.b85encode):
 def from_hex_decode(obj_bytes, decoder=base64.b85decode):
     """Converts an object from hex representation using dill.
 
+    .. warning::
+        This function uses ``dill.loads`` which can execute arbitrary code
+        during deserialization. Only deserialize data from trusted sources.
+
     Parameters
     ----------
     obj_bytes : str
@@ -1423,8 +1427,19 @@ def from_hex_decode(obj_bytes, decoder=base64.b85decode):
     -------
     object
         Object converted from bytes.
+
+    Raises
+    ------
+    ValueError
+        If obj_bytes is not a valid hex string.
     """
-    return dill.loads(decoder(bytes.fromhex(obj_bytes)))
+    if not isinstance(obj_bytes, str):
+        raise TypeError(f"Expected a hex string, got {type(obj_bytes).__name__}.")
+    try:
+        raw_bytes = bytes.fromhex(obj_bytes)
+    except ValueError as e:
+        raise ValueError("Invalid hex string provided for deserialization.") from e
+    return dill.loads(decoder(raw_bytes))
 
 
 def find_obj_from_hash(obj, hash_, depth_limit=None):
