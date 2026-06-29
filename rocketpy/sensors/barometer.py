@@ -47,6 +47,7 @@ class Barometer(ScalarSensor):
     """
 
     units = "Pa"
+    data_labels = ("t", "pressure")
 
     def __init__(
         self,
@@ -169,27 +170,6 @@ class Barometer(ScalarSensor):
 
         self.measurement = P
         self._save_data((time, P))
-
-    def export_measured_data(self, filename, file_format="csv"):
-        """Export the measured values to a file
-
-        Parameters
-        ----------
-        filename : str
-            Name of the file to export the values to
-        file_format : str
-            file_format of the file to export the values to. Options are "csv" and
-            "json". Default is "csv".
-
-        Returns
-        -------
-        None
-        """
-        self._generic_export_measured_data(
-            filename=filename,
-            file_format=file_format,
-            data_labels=("t", "pressure"),
-        )
 
     @classmethod
     def from_dict(cls, data):

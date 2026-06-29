@@ -212,21 +212,13 @@ class FreeFormFins(Fins):
 
         # Calculate aspect ratio (AR) and lift interference factors
         AR = 2 * self.span**2 / Af  # Aspect ratio
-        tau = (self.span + self.rocket_radius) / self.rocket_radius
-        lift_interference_factor = 1 + 1 / tau
+        tau, lift_interference_factor = self._compute_tau_and_lift_interference(
+            self.span, self.rocket_radius
+        )
 
         # Calculate roll forcing interference factor using OpenRocket's approach
-        roll_forcing_interference_factor = (1 / np.pi**2) * (
-            (np.pi**2 / 4) * ((tau + 1) ** 2 / tau**2)
-            + ((np.pi * (tau**2 + 1) ** 2) / (tau**2 * (tau - 1) ** 2))
-            * np.arcsin((tau**2 - 1) / (tau**2 + 1))
-            - (2 * np.pi * (tau + 1)) / (tau * (tau - 1))
-            + ((tau**2 + 1) ** 2 / (tau**2 * (tau - 1) ** 2))
-            * (np.arcsin((tau**2 - 1) / (tau**2 + 1))) ** 2
-            - (4 * (tau + 1))
-            / (tau * (tau - 1))
-            * np.arcsin((tau**2 - 1) / (tau**2 + 1))
-            + (8 / (tau - 1) ** 2) * np.log((tau**2 + 1) / (2 * tau))
+        roll_forcing_interference_factor = (
+            self._compute_roll_forcing_interference_factor(tau)
         )
 
         # Define number of interpolation points along the span of the fin
@@ -392,10 +384,4 @@ class FreeFormFins(Fins):
             data["name"],
         )
 
-    def info(self):
-        self.prints.geometry()
-        self.prints.lift()
 
-    def all_info(self):
-        self.prints.all()
-        self.plots.all()

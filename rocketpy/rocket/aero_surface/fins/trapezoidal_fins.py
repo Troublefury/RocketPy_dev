@@ -269,8 +269,9 @@ class TrapezoidalFins(Fins):
         )  # Span wise coord of mean aero chord
 
         # Fin–body interference correction parameters
-        tau = (self.span + self.rocket_radius) / self.rocket_radius
-        lift_interference_factor = 1 + 1 / tau
+        tau, lift_interference_factor = self._compute_tau_and_lift_interference(
+            self.span, self.rocket_radius
+        )
         lambda_ = self.tip_chord / self.root_chord
 
         # Parameters for Roll Moment.
@@ -289,18 +290,8 @@ class TrapezoidalFins(Fins):
             ((tau + 1) * (tau - lambda_)) / (2)
             - ((1 - lambda_) * (tau**3 - 1)) / (3 * (tau - 1))
         )
-        roll_forcing_interference_factor = (1 / np.pi**2) * (
-            (np.pi**2 / 4) * ((tau + 1) ** 2 / tau**2)
-            + ((np.pi * (tau**2 + 1) ** 2) / (tau**2 * (tau - 1) ** 2))
-            * np.arcsin((tau**2 - 1) / (tau**2 + 1))
-            - (2 * np.pi * (tau + 1)) / (tau * (tau - 1))
-            + ((tau**2 + 1) ** 2)
-            / (tau**2 * (tau - 1) ** 2)
-            * (np.arcsin((tau**2 - 1) / (tau**2 + 1))) ** 2
-            - (4 * (tau + 1))
-            / (tau * (tau - 1))
-            * np.arcsin((tau**2 - 1) / (tau**2 + 1))
-            + (8 / (tau - 1) ** 2) * np.log((tau**2 + 1) / (2 * tau))
+        roll_forcing_interference_factor = (
+            self._compute_roll_forcing_interference_factor(tau)
         )
 
         # Store values
@@ -336,14 +327,6 @@ class TrapezoidalFins(Fins):
 
         x_array, y_array = zip(*points)
         self.shape_vec = [np.array(x_array), np.array(y_array)]
-
-    def info(self):
-        self.prints.geometry()
-        self.prints.lift()
-
-    def all_info(self):
-        self.prints.all()
-        self.plots.all()
 
     def to_dict(self, **kwargs):
         data = super().to_dict(**kwargs)
