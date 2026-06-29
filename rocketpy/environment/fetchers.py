@@ -13,6 +13,7 @@ import requests
 from rocketpy.tools import exponential_backoff
 
 MAX_RETRY_DELAY_SECONDS = 600
+_DEFAULT_TIMEOUT = (5, 30)  # (connect timeout, read timeout) in seconds
 
 
 @exponential_backoff(max_attempts=3, base_delay=1, max_delay=60)
@@ -40,7 +41,7 @@ def fetch_open_elevation(lat, lon):
     print(f"Fetching elevation from open-elevation.com for lat={lat}, lon={lon}...")
     request_url = f"https://api.open-elevation.com/api/v1/lookup?locations={lat},{lon}"
     try:
-        response = requests.get(request_url)
+        response = requests.get(request_url, timeout=_DEFAULT_TIMEOUT)
         results = response.json()["results"]
         return results[0]["elevation"]
     except (
@@ -78,7 +79,7 @@ def fetch_atmospheric_data_from_windy(lat, lon, model):
     )
 
     try:
-        response = requests.get(url).json()
+        response = requests.get(url, timeout=_DEFAULT_TIMEOUT).json()
         if "data" not in response.keys():  # pragma: no cover
             raise ValueError(
                 f"Could not get a valid response for '{model}' from Windy. "
@@ -275,7 +276,7 @@ def fetch_wyoming_sounding(file):
     ValueError
         If the response indicates the output format is invalid.
     """
-    response = requests.get(file)
+    response = requests.get(file, timeout=_DEFAULT_TIMEOUT)
     if response.status_code != 200:  # pragma: no cover
         raise ImportError(f"Unable to load {file}.")
     if len(re.findall("Can't get .+ Observations at", response.text)):

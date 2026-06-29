@@ -224,9 +224,15 @@ def get_class_signature(obj):
     return signature
 
 
+_ALLOWED_MODULE_PREFIXES = ("rocketpy.",)
+
+
 def get_class_from_signature(signature):
     """Returns the class from its signature dictionary by
     importing the module and loading the class.
+
+    Only modules under the ``rocketpy`` namespace are allowed to be
+    imported, preventing arbitrary code execution via crafted JSON files.
 
     Parameters
     ----------
@@ -237,8 +243,19 @@ def get_class_from_signature(signature):
     -------
     type
         Class defined by the signature.
+
+    Raises
+    ------
+    ValueError
+        If the module is not within the allowed ``rocketpy`` namespace.
     """
-    module = import_module(signature["module"])
+    module_name = signature["module"]
+    if not any(module_name.startswith(p) for p in _ALLOWED_MODULE_PREFIXES):
+        raise ValueError(
+            f"Refusing to import module '{module_name}': only modules under "
+            f"the rocketpy namespace are allowed during deserialization."
+        )
+    module = import_module(module_name)
     inner_class = None
 
     for class_ in signature["name"].split("."):

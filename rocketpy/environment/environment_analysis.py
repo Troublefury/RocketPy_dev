@@ -2853,6 +2853,11 @@ class EnvironmentAnalysis:  # pylint: disable=too-many-public-methods
         """Load a previously saved Environment Analysis file.
         Example: EnvA = EnvironmentAnalysis.load("filename").
 
+        .. warning::
+            This method uses ``jsonpickle.decode`` which can execute arbitrary
+            code during deserialization. Only load files that you have
+            generated yourself or from fully trusted sources.
+
         Parameters
         ----------
         filename : str, optional
@@ -2863,7 +2868,8 @@ class EnvironmentAnalysis:  # pylint: disable=too-many-public-methods
         EnvironmentAnalysis object
         """
         jsonpickle = import_optional_dependency("jsonpickle")
-        encoded_class = open(filename).read()  # pylint: disable=consider-using-with
+        with open(filename, "r", encoding="utf-8") as f:
+            encoded_class = f.read()
         return jsonpickle.decode(encoded_class)
 
     def save(self, filename="env_analysis_dict"):
@@ -2881,9 +2887,8 @@ class EnvironmentAnalysis:  # pylint: disable=too-many-public-methods
         """
         jsonpickle = import_optional_dependency("jsonpickle")
         encoded_class = jsonpickle.encode(self)
-        file = open(filename, "w")  # pylint: disable=consider-using-with
-        file.write(encoded_class)
-        file.close()
+        with open(filename, "w", encoding="utf-8") as f:
+            f.write(encoded_class)
         print("Your Environment Analysis file was saved, check it out: " + filename)
 
     def create_environment_object(
